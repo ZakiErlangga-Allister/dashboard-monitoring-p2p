@@ -39,8 +39,11 @@ Route::middleware(['auth', 'peran:staf_keuangan'])->group(function () {
 });
 
 Route::middleware(['auth', 'peran:pengguna_umum,staf_keuangan,admin'])->group(function () {
-    Route::get('/lacak-status', [LacakStatusController::class, 'index'])->name('lacak-status.index');
-    Route::get('/lacak-status/{purchaseRequisition}', [LacakStatusController::class, 'show'])->name('lacak-status.show');
+    Route::get('/lacak-status', [LacakStatusController::class, 'index'])
+        ->name('lacak-status.index');
+
+    Route::get('/lacak-status/{purchaseRequisition}', [LacakStatusController::class, 'show'])
+        ->name('lacak-status.show');
 });
 
 Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->group(function () {
