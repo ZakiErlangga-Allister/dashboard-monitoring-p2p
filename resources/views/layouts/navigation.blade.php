@@ -19,7 +19,13 @@
     Lacak status PO
 </x-nav-link>
                     @if (in_array(auth()->user()->peran, ['staf_keuangan', 'admin']))
+                        <x-nav-link :href="route('jadwal-bayar.peringatan')" :active="request()->routeIs('jadwal-bayar.peringatan')">
+        Selisih data
+    </x-nav-link>
                     @if (auth()->user()->peran === 'admin')
+    <x-nav-link :href="route('admin.impor.index')" :active="request()->routeIs('admin.impor.*')">
+    Impor data
+    </x-nav-link>
     <x-nav-link :href="route('admin.pengguna.index')" :active="request()->routeIs('admin.pengguna.*')">
         Pengguna
     </x-nav-link>

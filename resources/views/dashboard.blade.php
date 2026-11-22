@@ -55,11 +55,12 @@
                             <div class="text-sm text-gray-500">Terlambat</div>
                             <div class="text-2xl font-semibold text-red-700">{{ $ringkasan['terlambat'] }}</div>
                         </a>
-                        <div class="bg-white shadow-sm sm:rounded-lg p-4">
+                        <a href="{{ route('jadwal-bayar.peringatan') }}"
+                           class="bg-white shadow-sm sm:rounded-lg p-4 hover:ring-2 hover:ring-blue-300">
                             <div class="text-sm text-gray-500">Peringatan selisih data</div>
                             <div class="text-2xl font-semibold text-purple-700">{{ $ringkasan['peringatan'] }}</div>
-                            <div class="text-xs text-gray-400">Ditandai ungu di Jadwal bayar</div>
-                        </div>
+                            <div class="text-xs text-gray-400">Lihat daftar selisih</div>
+                        </a>
                     </div>
                 </section>
 

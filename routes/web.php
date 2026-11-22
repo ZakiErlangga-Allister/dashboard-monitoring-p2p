@@ -8,6 +8,7 @@ use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\Admin\LogAktivitasController;
 use App\Http\Controllers\Admin\PengaturanController;
 use App\Http\Controllers\Admin\PenggunaController;
+use App\Http\Controllers\Admin\ImporDataController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -27,6 +28,8 @@ Route::middleware('auth')->group(function () {
 
 Route::middleware(['auth', 'peran:staf_keuangan,admin'])->group(function () {
     Route::get('/jadwal-bayar', [JadwalBayarController::class, 'index'])->name('jadwal-bayar.index');
+    Route::get('/jadwal-bayar/ekspor', [JadwalBayarController::class, 'ekspor'])->name('jadwal-bayar.ekspor');
+    Route::get('/jadwal-bayar/peringatan', [JadwalBayarController::class, 'peringatan'])->name('jadwal-bayar.peringatan');
     Route::get('/jadwal-bayar/{invoice}', [CatatanDokumenController::class, 'show'])->name('jadwal-bayar.show');
 });
 
@@ -49,6 +52,12 @@ Route::middleware(['auth', 'peran:admin'])->prefix('admin')->name('admin.')->gro
     Route::get('/pengguna', [PenggunaController::class, 'index'])->name('pengguna.index');
     Route::post('/pengguna', [PenggunaController::class, 'store'])->name('pengguna.store');
     Route::patch('/pengguna/{user}', [PenggunaController::class, 'update'])->name('pengguna.update');
+
+    Route::get('/impor', [ImporDataController::class, 'index'])->name('impor.index');
+    Route::post('/impor/pratinjau', [ImporDataController::class, 'pratinjau'])->name('impor.pratinjau');
+    Route::post('/impor/simpan', [ImporDataController::class, 'simpan'])->name('impor.simpan');
+    Route::get('/impor/templat/{entitas}', [ImporDataController::class, 'templat'])->name('impor.templat');
+    Route::post('/impor/reset', [ImporDataController::class, 'reset'])->name('impor.reset');
 });
 });
 

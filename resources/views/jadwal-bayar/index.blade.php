@@ -66,12 +66,13 @@
                         <option value="semua" @selected($filter['status'] === 'semua')>Semua</option>
                     </select>
                 </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Vendor</label>
-                    <input type="text" name="vendor" value="{{ $filter['vendor'] }}" placeholder="Nama vendor"
+                 <div>
+                    <label class="block text-sm text-gray-600">Cari</label>
+                    <input type="text" name="cari" value="{{ $filter['cari'] }}" placeholder="Vendor, invoice, MVP, lokasi"
                            class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
                 </div>
-                <div class="flex gap-2">
+                <div class="flex flex-wrap gap-2">
+                     <a href="{{ route('jadwal-bayar.ekspor', request()->query()) }}" class="px-4 py-2 border rounded-md text-sm">Ekspor CSV</a>
                     <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md text-sm">Terapkan</button>
                     <a href="{{ route('jadwal-bayar.index') }}" class="px-4 py-2 border rounded-md text-sm">Atur ulang</a>
                 </div>
@@ -101,7 +102,7 @@
                                 </td>
                                 <td class="px-4 py-3">
                                     <a href="{{ route('jadwal-bayar.show', $inv) }}" class="text-blue-700 hover:underline">{{ $b['vendor']->nama }}</a>
-                                    <div class="text-xs text-gray-500">{{ $inv->mvp->no_mvp }}</div>
+                                    <div class="text-xs text-gray-500">{{ $inv->no_invoice }} · {{ $inv->mvp->no_mvp }}</div>
                                 </td>
                                 <td class="px-4 py-3">{{ $b['vendor']->bank_penerima }}</td>
                                 <td class="px-4 py-3">{{ $h['kelengkapan'] }} dari 4</td>

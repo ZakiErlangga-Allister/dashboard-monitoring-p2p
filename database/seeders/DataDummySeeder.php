@@ -90,8 +90,10 @@ class DataDummySeeder extends Seeder
                 [$adminId, 'impor_data', 'Contoh impor data awal'],
                 [null, 'login_gagal', 'Contoh percobaan login gagal'],
             ];
-            foreach ($contohLog as [$userId, $aksi, $rincian]) {
-                LogAktivitas::create(['user_id' => $userId, 'aksi' => $aksi, 'rincian' => $rincian]);
+                if (LogAktivitas::query()->doesntExist()) {
+                foreach ($contohLog as [$userId, $aksi, $rincian]) {
+                    LogAktivitas::create(['user_id' => $userId, 'aksi' => $aksi, 'rincian' => $rincian]);
+                }
             }
         });
 
