@@ -1,135 +1,251 @@
-<nav x-data="{ open: false }"
-     class="border-b border-white/10"
-     style="background-color: #003B5C;">
-    <!-- Primary Navigation Menu -->
-    <div class="w-full max-w-none mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-between h-16">
-            <div class="flex">
-                <!-- Logo -->
-                <div class="shrink-0 flex items-center">
-                    <a href="{{ route('dashboard') }}">
-                        <x-application-logo class="block h-9 w-auto fill-current text-white" />
-                    </a>
-                </div>
 
-                <!-- Navigation Links -->
-                <div class="hidden space-x-8 sm:-my-px sm:ms-10 sm:flex">
-                    <x-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                    @if (auth()->user()->peran === 'pengguna_umum')
-                        Lacak Pesanan
-                    @else
-                        {{ __('Dashboard') }}
-                    @endif
-                </x-nav-link>
-                    @if (auth()->user()->peran !== 'pengguna_umum')
-    <x-nav-link :href="route('lacak-status.index')" :active="request()->routeIs('lacak-status.*')">
-        Lacak status PO
-    </x-nav-link>
-@endif
-                    @if (in_array(auth()->user()->peran, ['staf_keuangan', 'admin']))
-                        <x-nav-link :href="route('jadwal-bayar.peringatan')" :active="request()->routeIs('jadwal-bayar.peringatan')">
-        Selisih data
-    </x-nav-link>
-                    @if (auth()->user()->peran === 'admin')
-    <x-nav-link :href="route('admin.impor.index')" :active="request()->routeIs('admin.impor.*')">
-    Impor data
-    </x-nav-link>
-    <x-nav-link :href="route('admin.pengguna.index')" :active="request()->routeIs('admin.pengguna.*')">
-        Pengguna
-    </x-nav-link>
-    <x-nav-link :href="route('admin.pengaturan.edit')" :active="request()->routeIs('admin.pengaturan.*')">
-        Pengaturan
-    </x-nav-link>
-    <x-nav-link :href="route('admin.log.index')" :active="request()->routeIs('admin.log.*')">
-        Log aktivitas
-    </x-nav-link>
-@endif
-    <x-nav-link :href="route('jadwal-bayar.index')" :active="request()->routeIs('jadwal-bayar.*')">
-        Jadwal bayar
-    </x-nav-link>
-@endif
+@php
+    $peran = auth()->user()->peran;
+@endphp
+
+<!-- Background gelap ketika sidebar dibuka di HP -->
+<div
+    x-show="mobileSidebarOpen"
+    x-transition.opacity
+    @click="mobileSidebarOpen = false"
+    class="fixed inset-0 bg-black/50 z-40 lg:hidden"
+></div>
+
+<!-- Sidebar -->
+<aside
+    class="fixed inset-y-0 left-0 z-50 flex flex-col bg-[#003B5C] text-white transition-all duration-300 w-64 -translate-x-full lg:translate-x-0"
+    :class="{
+        'translate-x-0': mobileSidebarOpen,
+        '-translate-x-full': !mobileSidebarOpen,
+        'lg:w-64': sidebarOpen,
+        'lg:w-20': !sidebarOpen
+    }"
+>
+
+    <!-- Logo dan Nama Aplikasi -->
+    <div class="h-20 flex items-center px-5 border-b border-white/10">
+        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
+            <x-application-logo class="w-9 h-9 shrink-0 fill-current text-white" />
+
+            <div x-show="sidebarOpen" class="overflow-hidden">
+                <div class="font-bold text-sm whitespace-nowrap">
+                    MONITORING P2P
+                </div>
+                <div class="text-xs text-white/60 whitespace-nowrap">
+                    Procure-to-Pay
                 </div>
             </div>
+        </a>
+    </div>
 
-            <!-- Settings Dropdown -->
-            <div class="hidden sm:flex sm:items-center sm:ms-6">
-                <x-dropdown align="right" width="48">
-                    <x-slot name="trigger">
-                        <button class="inline-flex items-center px-3 py-2 border border-transparent text-sm leading-4 font-medium rounded-md text-white bg-transparent hover:bg-white/10 hover:text-white focus:outline-none transition ease-in-out duration-150">
-                            <div>{{ Auth::user()->name }}</div>
+    <!-- Daftar Menu -->
+    <nav class="flex-1 px-3 py-5 space-y-2 overflow-y-auto">
 
-                            <div class="ms-1">
-                                <svg class="fill-current h-4 w-4" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 20 20">
-                                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-                                </svg>
-                            </div>
-                        </button>
-                    </x-slot>
+        <!-- Dashboard -->
+        <a
+            href="{{ route('dashboard') }}"
+            title="Dashboard"
+            @class([
+                'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                'bg-white/15 text-white font-semibold' => request()->routeIs('dashboard'),
+                'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('dashboard'),
+            ])
+        >
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M3 10.5L12 4l9 6.5M5 9.5V20h14V9.5M9 20v-6h6v6"/>
+            </svg>
+            <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                {{ $peran === 'pengguna_umum' ? 'Lacak Pesanan' : 'Dashboard' }}
+            </span>
+        </a>
 
-                    <x-slot name="content">
-                        <x-dropdown-link :href="route('profile.edit')">
-                            {{ __('Profile') }}
-                        </x-dropdown-link>
+        @if ($peran !== 'pengguna_umum')
 
-                        <!-- Authentication -->
-                        <form method="POST" action="{{ route('logout') }}">
-                            @csrf
+            <!-- Lacak Status -->
+            <a
+                href="{{ route('lacak-status.index') }}"
+                title="Lacak Status PO"
+                @class([
+                    'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                    'bg-white/15 text-white font-semibold' => request()->routeIs('lacak-status.*'),
+                    'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('lacak-status.*'),
+                ])
+            >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M21 21l-5.5-5.5M10.5 18a7.5 7.5 0 110-15 7.5 7.5 0 010 15z"/>
+                </svg>
+                <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                    Lacak Status PO
+                </span>
+            </a>
 
-                            <x-dropdown-link :href="route('logout')"
-                                    onclick="event.preventDefault();
-                                                this.closest('form').submit();">
-                                {{ __('Log Out') }}
-                            </x-dropdown-link>
-                        </form>
-                    </x-slot>
-                </x-dropdown>
-            </div>
+        @endif
 
-            <!-- Hamburger -->
-            <div class="-me-2 flex items-center sm:hidden">
-                class="inline-flex items-center justify-center p-2 rounded-md text-white hover:text-white hover:bg-white/10 focus:outline-none focus:bg-white/10 focus:text-white transition duration-150 ease-in-out"
-                    <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                        <path :class="{'hidden': open, 'inline-flex': ! open }" class="inline-flex" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16" />
-                        <path :class="{'hidden': ! open, 'inline-flex': open }" class="hidden" stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+        @if (in_array($peran, ['staf_keuangan', 'admin']))
+
+            <!-- Jadwal Bayar -->
+            <a
+                href="{{ route('jadwal-bayar.index') }}"
+                title="Jadwal Bayar"
+                @class([
+                    'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                    'bg-white/15 text-white font-semibold' => request()->routeIs('jadwal-bayar.index'),
+                    'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('jadwal-bayar.index'),
+                ])
+            >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3M4 11h16M5 5h14a1 1 0 011 1v14H4V6a1 1 0 011-1z"/>
+                </svg>
+                <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                    Jadwal Bayar
+                </span>
+            </a>
+
+            <!-- Selisih Data -->
+            <a
+                href="{{ route('jadwal-bayar.peringatan') }}"
+                title="Selisih Data"
+                @class([
+                    'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                    'bg-white/15 text-white font-semibold' => request()->routeIs('jadwal-bayar.peringatan'),
+                    'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('jadwal-bayar.peringatan'),
+                ])
+            >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M12 9v4m0 4h.01M10.3 3.8L2.7 17a2 2 0 001.7 3h15.2a2 2 0 001.7-3L13.7 3.8a2 2 0 00-3.4 0z"/>
+                </svg>
+                <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                    Selisih Data
+                </span>
+            </a>
+
+            @if ($peran === 'admin')
+
+                            <!-- Log Aktivitas -->
+                <a
+                    href="{{ route('admin.log.index') }}"
+                    title="Log Aktivitas"
+                    @class([
+                        'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                        'bg-white/15 text-white font-semibold' => request()->routeIs('admin.log.*'),
+                        'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('admin.log.*'),
+                    ])
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8v4l3 2m6-2a9 9 0 11-18 0 9 9 0 0118 0z"/>
                     </svg>
-                </button>
-            </div>
-        </div>
+                    <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                        Log Aktivitas
+                    </span>
+                </a>
+
+                <!-- Impor Data -->
+                <a
+                    href="{{ route('admin.impor.index') }}"
+                    title="Impor Data"
+                    @class([
+                        'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                        'bg-white/15 text-white font-semibold' => request()->routeIs('admin.impor.*'),
+                        'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('admin.impor.*'),
+                    ])
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 16V4m0 0L7 9m5-5l5 5M4 16v4h16v-4"/>
+                    </svg>
+                    <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                        Impor Data
+                    </span>
+                </a>
+
+                <!-- Pengguna -->
+                <a
+                    href="{{ route('admin.pengguna.index') }}"
+                    title="Pengguna"
+                    @class([
+                        'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                        'bg-white/15 text-white font-semibold' => request()->routeIs('admin.pengguna.*'),
+                        'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('admin.pengguna.*'),
+                    ])
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m6-10a4 4 0 100-8 4 4 0 000 8zm10 10v-2a4 4 0 00-3-3.87M16 3.13a4 4 0 010 7.75"/>
+                    </svg>
+                    <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                        Pengguna
+                    </span>
+                </a>
+
+                <!-- Pengaturan -->
+                <a
+                    href="{{ route('admin.pengaturan.edit') }}"
+                    title="Pengaturan"
+                    @class([
+                        'flex items-center gap-3 px-3 py-3 rounded-lg transition',
+                        'bg-white/15 text-white font-semibold' => request()->routeIs('admin.pengaturan.*'),
+                        'text-white/80 hover:bg-white/10 hover:text-white' => !request()->routeIs('admin.pengaturan.*'),
+                    ])
+                >
+                    <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36l-1.42 1.42M7.06 16.94l-1.42 1.42m12.72 0l-1.42-1.42M7.06 7.06L5.64 5.64"/>
+                    </svg>
+                    <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                        Pengaturan
+                    </span>
+                </a>
+
+
+
+            @endif
+
+
+
+        @endif
+
+    </nav>
+
+    <!-- Bagian Profil dan Logout -->
+    <div class="border-t border-white/10 p-3 space-y-2">
+
+        <a
+            href="{{ route('profile.edit') }}"
+            title="Profil"
+            class="flex items-center gap-3 px-3 py-3 rounded-lg text-white/80 hover:bg-white/10 hover:text-white transition"
+        >
+            <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 12a4 4 0 100-8 4 4 0 000 8zm-7 9a7 7 0 0114 0"/>
+            </svg>
+            <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                Profil Akun
+            </span>
+        </a>
+
+        <form method="POST" action="{{ route('logout') }}">
+            @csrf
+
+            <button
+                type="submit"
+                title="Logout"
+                class="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-white/80 hover:bg-red-500/20 hover:text-white transition"
+            >
+                <svg class="w-5 h-5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M10 17l5-5-5-5m5 5H3m9-9h7a2 2 0 012 2v14a2 2 0 01-2 2h-7"/>
+                </svg>
+                <span x-show="sidebarOpen" class="text-sm whitespace-nowrap">
+                    Logout
+                </span>
+            </button>
+        </form>
+
     </div>
 
-    <!-- Responsive Navigation Menu -->
-    <div :class="{'block': open, 'hidden': ! open}"
-     class="hidden sm:hidden border-t border-white/10"
-     style="background-color: #003B5C;">
-        <div class="pt-2 pb-3 space-y-1">
-            <x-responsive-nav-link :href="route('dashboard')" :active="request()->routeIs('dashboard')">
-                {{ __('Beranda') }}
-            </x-responsive-nav-link>
-        </div>
-
-        <!-- Responsive Settings Options -->
-        <div class="pt-4 pb-1 border-t border-gray-200">
-            <div class="px-4">
-                <div class="font-medium text-base text-gray-800">{{ Auth::user()->name }}</div>
-                <div class="font-medium text-sm text-gray-500">{{ Auth::user()->email }}</div>
-            </div>
-
-            <div class="mt-3 space-y-1">
-                <x-responsive-nav-link :href="route('profile.edit')">
-                    {{ __('Profile') }}
-                </x-responsive-nav-link>
-
-                <!-- Authentication -->
-                <form method="POST" action="{{ route('logout') }}">
-                    @csrf
-
-                    <x-responsive-nav-link :href="route('logout')"
-                            onclick="event.preventDefault();
-                                        this.closest('form').submit();">
-                        {{ __('Log Out') }}
-                    </x-responsive-nav-link>
-                </form>
-            </div>
-        </div>
-    </div>
-</nav>
+</aside>

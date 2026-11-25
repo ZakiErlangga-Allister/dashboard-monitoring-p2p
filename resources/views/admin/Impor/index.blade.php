@@ -45,14 +45,64 @@
                     </div>
                 </form>
 
-                <div class="text-sm">
-                    <div class="text-gray-600 mb-1">Unduh templat:</div>
-                    <div class="flex flex-wrap gap-x-4 gap-y-1">
-                        @foreach ($spek as $kunci => $s)
-                            <a href="{{ route('admin.impor.templat', $kunci) }}" class="text-blue-700 hover:underline">{{ $s['judul'] }}</a>
-                        @endforeach
+                
+<div class="border-t border-gray-100 pt-5 space-y-3">
+
+    <div>
+        <h4 class="text-sm font-semibold text-gray-800">
+            Unduh Templat CSV
+        </h4>
+        <p class="text-xs text-gray-500 mt-1">
+            Gunakan templat sesuai jenis data yang ingin diimpor.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
+
+        @foreach ($spek as $kunci => $s)
+            <div class="flex items-center justify-between gap-3 border border-gray-200 rounded-lg p-3 hover:border-blue-300 hover:bg-blue-50/40 transition">
+
+                <div class="flex items-center gap-3 min-w-0">
+                    <div class="flex-shrink-0 w-10 h-10 rounded-lg bg-blue-50 flex items-center justify-center">
+                        <svg xmlns="http://www.w3.org/2000/svg"
+                            class="w-5 h-5 text-blue-700"
+                            fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="1.8">
+                            <path stroke-linecap="round"
+                                stroke-linejoin="round"
+                                d="M12 16V4m0 12-4-4m4 4 4-4M4 20h16" />
+                        </svg>
+                    </div>
+
+                    <div class="min-w-0">
+                        <p class="text-sm font-medium text-gray-800 truncate">
+                            {{ $s['judul'] }}
+                        </p>
+                        <p class="text-xs text-gray-500">
+                            Format CSV
+                        </p>
                     </div>
                 </div>
+
+                <a href="{{ route('admin.impor.templat', $kunci) }}"
+                    class="flex-shrink-0 inline-flex items-center gap-1 text-xs font-semibold text-blue-700 hover:text-blue-900">
+                    Unduh
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="w-4 h-4"
+                        fill="none" viewBox="0 0 24 24"
+                        stroke="currentColor" stroke-width="2">
+                        <path stroke-linecap="round"
+                            stroke-linejoin="round"
+                            d="M7 17 17 7M7 7h10v10" />
+                    </svg>
+                </a>
+
+            </div>
+        @endforeach
+
+    </div>
+</div>
+
             </div>
 
             @if ($hasil)

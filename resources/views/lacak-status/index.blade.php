@@ -6,56 +6,158 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            <form method="GET" action="{{ route('lacak-status.index') }}"
-                  class="bg-white shadow-sm sm:rounded-lg p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-                <div class="md:col-span-2">
-                    <label class="block text-sm text-gray-600">Cari</label>
-                    <input type="text" name="q" value="{{ $filter['q'] }}"
-                           placeholder="Nomor PO, nomor PR, atau vendor"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Tahap yang sedang berjalan</label>
-                    <select name="tahap" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="berjalan" @selected($filter['tahap'] === 'berjalan')>Semua yang berjalan</option>
-                        @foreach ($daftarTahap as $nama)
-                            <option value="{{ $nama }}" @selected($filter['tahap'] === $nama)>{{ $nama }}</option>
-                        @endforeach
-                        <option value="selesai" @selected($filter['tahap'] === 'selesai')>Selesai</option>
-                        <option value="semua" @selected($filter['tahap'] === 'semua')>Semua</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Vendor</label>
-                    <select name="vendor" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Semua vendor</option>
-                        @foreach ($daftarVendor as $v)
-                            <option value="{{ $v->id }}" @selected($filter['vendor'] === $v->id)>{{ $v->nama }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Tanggal tahap terakhir dari</label>
-                    <input type="date" name="dari" value="{{ $filter['dari'] }}"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Sampai</label>
-                    <input type="date" name="sampai" value="{{ $filter['sampai'] }}"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div class="md:col-span-6 flex flex-wrap items-end gap-3">
-                    <div>
-                        <label class="block text-sm text-gray-600">Urutkan</label>
-                        <select name="urut" class="mt-1 border-gray-300 rounded-md shadow-sm">
-                            <option value="terbaru" @selected($filter['urut'] === 'terbaru')>Aktivitas terbaru</option>
-                            <option value="terlama" @selected($filter['urut'] === 'terlama')>Aktivitas terlama</option>
-                        </select>
-                    </div>
-                    <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md text-sm">Terapkan</button>
-                    <a href="{{ route('lacak-status.index') }}" class="px-4 py-2 border rounded-md text-sm">Atur ulang</a>
-                </div>
-            </form>
+            
+<form method="GET" action="{{ route('lacak-status.index') }}"
+    class="bg-white border border-gray-200 shadow-sm rounded-xl p-5 space-y-5">
+
+    {{-- Judul filter --}}
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+            <h3 class="text-base font-semibold text-gray-800">
+                Filter Lacak Status PO
+            </h3>
+            <p class="text-sm text-gray-500 mt-1">
+                Cari dan sesuaikan data berdasarkan nomor dokumen, vendor, tahap, atau tanggal aktivitas.
+            </p>
+        </div>
+    </div>
+
+    <div class="border-t border-gray-100"></div>
+
+    {{-- Pencarian --}}
+    <div>
+        <label for="q" class="block text-sm font-medium text-gray-700">
+            Pencarian
+        </label>
+        <input
+            type="text"
+            id="q"
+            name="q"
+            value="{{ $filter['q'] }}"
+            placeholder="Masukkan nomor PR, nomor PO, atau nama vendor"
+            class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+        >
+    </div>
+
+    {{-- Filter utama --}}
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+        <div>
+            <label for="tahap" class="block text-sm font-medium text-gray-700">
+                Tahap proses
+            </label>
+            <select
+                id="tahap"
+                name="tahap"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            >
+                <option value="berjalan" @selected($filter['tahap'] === 'berjalan')>
+                    Semua yang berjalan
+                </option>
+
+                @foreach ($daftarTahap as $nama)
+                    <option value="{{ $nama }}" @selected($filter['tahap'] === $nama)>
+                        {{ $nama }}
+                    </option>
+                @endforeach
+
+                <option value="selesai" @selected($filter['tahap'] === 'selesai')>
+                    Selesai
+                </option>
+
+                <option value="semua" @selected($filter['tahap'] === 'semua')>
+                    Semua tahap
+                </option>
+            </select>
+        </div>
+
+        <div>
+            <label for="vendor" class="block text-sm font-medium text-gray-700">
+                Vendor
+            </label>
+            <select
+                id="vendor"
+                name="vendor"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            >
+                <option value="">Semua vendor</option>
+
+                @foreach ($daftarVendor as $v)
+                    <option value="{{ $v->id }}" @selected((string) $filter['vendor'] === (string) $v->id)>
+                        {{ $v->nama }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label for="dari" class="block text-sm font-medium text-gray-700">
+                Tanggal aktivitas dari
+            </label>
+            <input
+                type="date"
+                id="dari"
+                name="dari"
+                value="{{ $filter['dari'] }}"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            >
+        </div>
+
+        <div>
+            <label for="sampai" class="block text-sm font-medium text-gray-700">
+                Sampai tanggal
+            </label>
+            <input
+                type="date"
+                id="sampai"
+                name="sampai"
+                value="{{ $filter['sampai'] }}"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            >
+        </div>
+
+    </div>
+
+    {{-- Pengurutan dan tombol --}}
+    <div class="border-t border-gray-100 pt-4 flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
+
+        <div class="w-full sm:w-56">
+            <label for="urut" class="block text-sm font-medium text-gray-700">
+                Urutkan berdasarkan
+            </label>
+            <select
+                id="urut"
+                name="urut"
+                class="mt-1 block w-full rounded-lg border-gray-300 shadow-sm focus:border-blue-500 focus:ring-blue-500 text-sm"
+            >
+                <option value="terbaru" @selected($filter['urut'] === 'terbaru')>
+                    Aktivitas terbaru
+                </option>
+                <option value="terlama" @selected($filter['urut'] === 'terlama')>
+                    Aktivitas terlama
+                </option>
+            </select>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2">
+            <a
+                href="{{ route('lacak-status.index') }}"
+                class="inline-flex items-center justify-center px-4 py-2.5 rounded-lg border border-gray-300 text-sm font-medium text-gray-700 hover:bg-gray-50 transition"
+            >
+                Atur ulang
+            </a>
+
+            <button
+                type="submit"
+                class="inline-flex items-center justify-center px-5 py-2.5 rounded-lg bg-slate-800 text-white text-sm font-medium hover:bg-slate-700 transition"
+            >
+                Terapkan Filter
+            </button>
+        </div>
+
+    </div>
+</form>
+
 
             @if ($errors->any())
                 <div class="rounded-md bg-red-50 p-3 text-sm text-red-800">Periksa kembali isian tanggal.</div>

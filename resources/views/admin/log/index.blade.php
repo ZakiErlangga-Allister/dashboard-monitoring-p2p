@@ -6,41 +6,88 @@
     <div class="py-8">
         <div class="max-w-7xl mx-auto sm:px-6 lg:px-8 space-y-6">
 
-            <form method="GET" action="{{ route('admin.log.index') }}"
-                  class="bg-white shadow-sm sm:rounded-lg p-4 grid grid-cols-1 md:grid-cols-5 gap-3 items-end">
-                <div>
-                    <label class="block text-sm text-gray-600">Aksi</label>
-                    <select name="aksi" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Semua aksi</option>
-                        @foreach ($daftarAksi as $a)
-                            <option value="{{ $a }}" @selected(($filter['aksi'] ?? '') === $a)>{{ $a }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Pengguna</label>
-                    <select name="user" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Semua pengguna</option>
-                        @foreach ($daftarUser as $u)
-                            <option value="{{ $u->id }}" @selected((string) ($filter['user'] ?? '') === (string) $u->id)>{{ $u->name }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Dari tanggal</label>
-                    <input type="date" name="dari" value="{{ $filter['dari'] ?? '' }}"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Sampai tanggal</label>
-                    <input type="date" name="sampai" value="{{ $filter['sampai'] ?? '' }}"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div class="flex gap-2">
-                    <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md text-sm">Terapkan</button>
-                    <a href="{{ route('admin.log.index') }}" class="px-4 py-2 border rounded-md text-sm">Atur ulang</a>
-                </div>
-            </form>
+            
+<form method="GET" action="{{ route('admin.log.index') }}"
+    class="bg-white shadow-sm sm:rounded-lg p-5 space-y-5">
+
+    <div>
+        <h3 class="text-base font-semibold text-gray-800">
+            Filter Log Aktivitas
+        </h3>
+        <p class="text-sm text-gray-500 mt-1">
+            Cari catatan aktivitas berdasarkan aksi, pengguna, dan rentang tanggal.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Aksi
+            </label>
+            <select name="aksi"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <option value="">Semua aksi</option>
+                @foreach ($daftarAksi as $a)
+                    <option value="{{ $a }}" @selected(($filter['aksi'] ?? '') === $a)>
+                        {{ $a }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Pengguna
+            </label>
+            <select name="user"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <option value="">Semua pengguna</option>
+                @foreach ($daftarUser as $u)
+                    <option value="{{ $u->id }}"
+                        @selected((string) ($filter['user'] ?? '') === (string) $u->id)>
+                        {{ $u->name }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Dari tanggal
+            </label>
+            <input type="date" name="dari"
+                value="{{ $filter['dari'] ?? '' }}"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Sampai tanggal
+            </label>
+            <input type="date" name="sampai"
+                value="{{ $filter['sampai'] ?? '' }}"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+
+    </div>
+
+    <div class="flex flex-wrap justify-end gap-2 pt-3 border-t border-gray-100">
+
+        <a href="{{ route('admin.log.index') }}"
+            class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+            Atur Ulang
+        </a>
+
+        <button type="submit"
+            class="inline-flex items-center justify-center px-5 py-2 bg-[#003B5C] text-white rounded-lg text-sm font-medium hover:bg-[#002D46] transition">
+            Terapkan Filter
+        </button>
+
+    </div>
+
+</form>
+
 
             @if ($errors->any())
                 <div class="rounded-md bg-red-50 p-3 text-sm text-red-800">Periksa kembali isian tanggal.</div>

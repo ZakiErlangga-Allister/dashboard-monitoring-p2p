@@ -35,98 +35,204 @@
                 </div>
             </div>
 
-            <form method="GET" action="{{ route('jadwal-bayar.index') }}"
-                  class="bg-white shadow-sm sm:rounded-lg p-4 grid grid-cols-1 md:grid-cols-6 gap-3 items-end">
-                <div>
-                    <label class="block text-sm text-gray-600">Jatuh tempo dari</label>
-                    <input type="date" name="dari" value="{{ $filter['dari'] }}"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Sampai</label>
-                    <input type="date" name="sampai" value="{{ $filter['sampai'] }}"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Bank</label>
-                    <select name="bank" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="">Semua bank</option>
-                        @foreach ($daftarBank as $b)
-                            <option value="{{ $b }}" @selected($filter['bank'] === $b)>{{ $b }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-sm text-gray-600">Status</label>
-                    <select name="status" class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                        <option value="belum_dibayar" @selected($filter['status'] === 'belum_dibayar')>Belum dibayar</option>
-                        @foreach ($daftarStatus as $s)
-                            <option value="{{ $s }}" @selected($filter['status'] === $s)>{{ $s }}</option>
-                        @endforeach
-                        <option value="semua" @selected($filter['status'] === 'semua')>Semua</option>
-                    </select>
-                </div>
-                 <div>
-                    <label class="block text-sm text-gray-600">Cari</label>
-                    <input type="text" name="cari" value="{{ $filter['cari'] }}" placeholder="Vendor, invoice, MVP, lokasi"
-                           class="mt-1 w-full border-gray-300 rounded-md shadow-sm">
-                </div>
-                <div class="flex flex-wrap gap-2">
-                     <a href="{{ route('jadwal-bayar.ekspor', request()->query()) }}" class="px-4 py-2 border rounded-md text-sm">Ekspor CSV</a>
-                    <button type="submit" class="px-4 py-2 bg-gray-800 text-white rounded-md text-sm">Terapkan</button>
-                    <a href="{{ route('jadwal-bayar.index') }}" class="px-4 py-2 border rounded-md text-sm">Atur ulang</a>
-                </div>
-            </form>
+            
+<form method="GET" action="{{ route('jadwal-bayar.index') }}"
+    class="bg-white shadow-sm sm:rounded-lg p-5 space-y-5">
 
-            <div class="bg-white shadow-sm sm:rounded-lg overflow-x-auto">
-                <table class="min-w-full divide-y divide-gray-200 text-sm">
-                    <thead class="bg-gray-50 text-left text-gray-600">
-                        <tr>
-                            <th class="px-4 py-3">Jatuh tempo</th>
-                            <th class="px-4 py-3">Vendor dan MVP</th>
-                            <th class="px-4 py-3">Bank</th>
-                            <th class="px-4 py-3">Kelengkapan</th>
-                            <th class="px-4 py-3">Status</th>
-                            <th class="px-4 py-3">Lokasi arsip</th>
-                        </tr>
-                    </thead>
-                    <tbody class="divide-y divide-gray-100">
-                        @forelse ($baris as $b)
-                            @php
-                                $inv = $b['invoice'];
-                                $h = $b['hasil'];
-                            @endphp
-                            <tr>
-                                <td class="px-4 py-3 whitespace-nowrap">
-                                    {{ $inv->jatuh_tempo_sap->translatedFormat('d M Y') }}
-                                </td>
-                                <td class="px-4 py-3">
-                                    <a href="{{ route('jadwal-bayar.show', $inv) }}" class="text-blue-700 hover:underline">{{ $b['vendor']->nama }}</a>
-                                    <div class="text-xs text-gray-500">{{ $inv->no_invoice }} · {{ $inv->mvp->no_mvp }}</div>
-                                </td>
-                                <td class="px-4 py-3">{{ $b['vendor']->bank_penerima }}</td>
-                                <td class="px-4 py-3">{{ $h['kelengkapan'] }} dari 4</td>
-                                <td class="px-4 py-3 space-y-1">
-                                    <span class="inline-block rounded px-2 py-0.5 text-xs {{ $warnaStatus[$h['status']] }}">{{ $h['status'] }}</span>
-                                    @if ($h['status'] === 'Tertahan')
-                                        <div class="text-xs text-gray-500">Belum ada: {{ implode(', ', $h['kurang']) }}</div>
-                                    @endif
-                                    @foreach ($h['label'] as $label)
-                                        <span class="inline-block rounded px-2 py-0.5 text-xs {{ $warnaLabel[$label] }}">{{ $label }}</span>
-                                    @endforeach
-                                </td>
-                                <td class="px-4 py-3">{{ $inv->catatanDokumen?->lokasi_arsip ?? '-' }}</td>
-                            </tr>
-                        @empty
-                            <tr>
-                                <td colspan="6" class="px-4 py-6 text-center text-gray-500">
-                                    Tidak ada invoice yang cocok dengan filter.
-                                </td>
-                            </tr>
-                        @endforelse
-                    </tbody>
-                </table>
-            </div>
+    <div>
+        <h3 class="text-base font-semibold text-gray-800">
+            Filter Jadwal Bayar
+        </h3>
+        <p class="text-sm text-gray-500 mt-1">
+            Cari jadwal pembayaran berdasarkan tanggal jatuh tempo, bank, status, atau informasi invoice.
+        </p>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Jatuh tempo dari
+            </label>
+            <input type="date" name="dari"
+                value="{{ $filter['dari'] }}"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Sampai tanggal
+            </label>
+            <input type="date" name="sampai"
+                value="{{ $filter['sampai'] }}"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Bank
+            </label>
+            <select name="bank"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <option value="">Semua bank</option>
+                @foreach ($daftarBank as $b)
+                    <option value="{{ $b }}" @selected($filter['bank'] === $b)>
+                        {{ $b }}
+                    </option>
+                @endforeach
+            </select>
+        </div>
+
+        <div>
+            <label class="block text-sm font-medium text-gray-700">
+                Status
+            </label>
+            <select name="status"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+                <option value="belum_dibayar" @selected($filter['status'] === 'belum_dibayar')>
+                    Belum dibayar
+                </option>
+                @foreach ($daftarStatus as $s)
+                    <option value="{{ $s }}" @selected($filter['status'] === $s)>
+                        {{ $s }}
+                    </option>
+                @endforeach
+                <option value="semua" @selected($filter['status'] === 'semua')>
+                    Semua
+                </option>
+            </select>
+        </div>
+
+        <div class="md:col-span-2 xl:col-span-2">
+            <label class="block text-sm font-medium text-gray-700">
+                Cari
+            </label>
+            <input type="text" name="cari"
+                value="{{ $filter['cari'] }}"
+                placeholder="Vendor, invoice, MVP, lokasi"
+                class="mt-1.5 w-full border-gray-300 rounded-lg shadow-sm focus:border-blue-500 focus:ring-blue-500">
+        </div>
+
+    </div>
+
+    <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-gray-100">
+
+        <a href="{{ route('jadwal-bayar.ekspor', request()->query()) }}"
+            class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+            Ekspor CSV
+        </a>
+
+        <div class="flex flex-wrap gap-2">
+
+            <a href="{{ route('jadwal-bayar.index') }}"
+                class="inline-flex items-center justify-center px-4 py-2 border border-gray-300 rounded-lg text-sm font-medium text-gray-700 hover:bg-gray-50 transition">
+                Atur Ulang
+            </a>
+
+            <button type="submit"
+                class="inline-flex items-center justify-center px-5 py-2 bg-[#003B5C] text-white rounded-lg text-sm font-medium hover:bg-[#002D46] transition">
+                Terapkan Filter
+            </button>
+
+        </div>
+
+    </div>
+
+</form>
+
+
+            
+<div class="bg-white shadow-sm sm:rounded-lg overflow-hidden">
+    <div class="overflow-x-auto">
+        <table class="w-full table-fixed divide-y divide-gray-200 text-sm">
+
+            <thead class="bg-gray-50 text-left text-gray-600">
+                <tr>
+                    <th class="w-[13%] px-4 py-4 font-semibold">Jatuh Tempo</th>
+                    <th class="w-[21%] px-4 py-4 font-semibold">Vendor dan MVP</th>
+                    <th class="w-[10%] px-4 py-4 font-semibold">Bank</th>
+                    <th class="w-[12%] px-4 py-4 font-semibold">Kelengkapan</th>
+                    <th class="w-[29%] px-4 py-4 font-semibold">Status</th>
+                    <th class="w-[15%] px-4 py-4 font-semibold">Lokasi Arsip</th>
+                </tr>
+            </thead>
+
+            <tbody class="divide-y divide-gray-100">
+
+                @forelse ($baris as $b)
+                    @php
+                        $inv = $b['invoice'];
+                        $h = $b['hasil'];
+                    @endphp
+
+                    <tr class="hover:bg-gray-50/70 transition-colors">
+
+                        <td class="px-4 py-4 align-top whitespace-nowrap text-gray-700">
+                            {{ $inv->jatuh_tempo_sap->translatedFormat('d M Y') }}
+                        </td>
+
+                        <td class="px-4 py-4 align-top">
+                            <a href="{{ route('jadwal-bayar.show', $inv) }}"
+                                class="font-medium text-blue-700 hover:text-blue-900 hover:underline">
+                                {{ $b['vendor']->nama }}
+                            </a>
+
+                            <div class="mt-1 text-xs text-gray-500 leading-relaxed">
+                                {{ $inv->no_invoice }}
+                                <span class="text-gray-300">·</span>
+                                {{ $inv->mvp->no_mvp }}
+                            </div>
+                        </td>
+
+                        <td class="px-4 py-4 align-top text-gray-700">
+                            {{ $b['vendor']->bank_penerima }}
+                        </td>
+
+                        <td class="px-4 py-4 align-top whitespace-nowrap text-gray-700">
+                            {{ $h['kelengkapan'] }} dari 4
+                        </td>
+
+                        <td class="px-4 py-4 align-top">
+                            <div class="flex flex-wrap items-center gap-1.5">
+
+                                <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium {{ $warnaStatus[$h['status']] }}">
+                                    {{ $h['status'] }}
+                                </span>
+
+                                @foreach ($h['label'] as $label)
+                                    <span class="inline-flex items-center rounded-md px-2 py-1 text-xs font-medium {{ $warnaLabel[$label] }}">
+                                        {{ $label }}
+                                    </span>
+                                @endforeach
+
+                            </div>
+
+                            @if ($h['status'] === 'Tertahan')
+                                <div class="mt-2 text-xs text-gray-500 leading-relaxed">
+                                    Belum ada: {{ implode(', ', $h['kurang']) }}
+                                </div>
+                            @endif
+                        </td>
+
+                        <td class="px-4 py-4 align-top text-gray-700 break-words">
+                            {{ $inv->catatanDokumen?->lokasi_arsip ?? '-' }}
+                        </td>
+
+                    </tr>
+
+                @empty
+                    <tr>
+                        <td colspan="6" class="px-4 py-8 text-center text-gray-500">
+                            Tidak ada invoice yang cocok dengan filter.
+                        </td>
+                    </tr>
+                @endforelse
+
+            </tbody>
+        </table>
+    </div>
+</div>
+
 
             <p class="text-xs text-gray-500">Data per {{ $dataPer ?? '-' }}. Data contoh, bukan data nyata.</p>
         </div>

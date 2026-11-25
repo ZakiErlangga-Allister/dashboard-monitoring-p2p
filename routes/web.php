@@ -29,7 +29,8 @@ Route::middleware('auth')->group(function () {
 Route::middleware(['auth', 'peran:staf_keuangan,admin'])->group(function () {
     Route::get('/jadwal-bayar', [JadwalBayarController::class, 'index'])->name('jadwal-bayar.index');
     Route::get('/jadwal-bayar/ekspor', [JadwalBayarController::class, 'ekspor'])->name('jadwal-bayar.ekspor');
-    Route::get('/jadwal-bayar/peringatan', [JadwalBayarController::class, 'peringatan'])->name('jadwal-bayar.peringatan');
+    // Route::get('/jadwal-bayar/peringatan', [JadwalBayarController::class, 'peringatan'])->name('jadwal-bayar.peringatan');
+    Route::get('/jadwal-bayar/peringatan', [JadwalBayarController::class, 'peringatan'])->middleware('peran:pengguna_umum,staf_keuangan,admin')->name('jadwal-bayar.peringatan');
     Route::get('/jadwal-bayar/{invoice}', [CatatanDokumenController::class, 'show'])->name('jadwal-bayar.show');
 });
 

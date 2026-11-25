@@ -92,18 +92,124 @@ class JadwalBayarController extends Controller
         }, 'jadwal-bayar-'.date('Ymd').'.csv', ['Content-Type' => 'text/csv; charset=UTF-8']);
     }
 
-    public function peringatan()
-    {
-        $baris = $this->semuaBaris()
-            ->filter(fn ($b) => in_array(StatusJadwalBayar::LABEL_SELISIH, $b['hasil']['label'], true))
-            ->sortBy(fn ($b) => $b['invoice']->jatuh_tempo_sap->timestamp)
-            ->values();
+    
+public function peringatan(Request $request)
+{
+    // Ambil transaksi yang sudah terdeteksi memiliki selisih.
+    $baris = $this->semuaBaris()
+        ->filter(fn ($b) => in_array(
+            StatusJadwalBayar::LABEL_SELISIH,
+            $b['hasil']['label'],
+            true
+        ))
+        ->map(function ($b) {
+            $inv = $b['invoice'];
 
-        return view('jadwal-bayar.peringatan', [
-            'baris' => $baris,
-            'dataPer' => Pengaturan::find('data_per')?->nilai,
-        ]);
+            $tglSap = $inv->jatuh_tempo_sap;
+            $tglMitraku = $inv->jatuh_tempo_mitraku;
+
+            // Periksa perbedaan tanggal jatuh tempo.
+            $bedaTgl = ($tglSap === null) !== ($tglMitraku === null)
+                || ($tglSap && $tglMitraku && ! $tglSap->isSameDay($tglMitraku));
+
+            // Periksa perbedaan status bank garansi.
+            $bgSap = mb_strtolower(trim((string) $inv->status_bg_sap));
+            $bgMitraku = mb_strtolower(trim((string) $inv->status_bg_mitraku));
+
+            $bedaBg = $bgSap !== $bgMitraku;
+
+            // Susun jenis selisih.
+            $jenis = [];
+
+            if ($bedaTgl) {
+                $jenis[] = 'Tanggal jatuh tempo';
+            }
+
+            if ($bedaBg) {
+                $jenis[] = 'Status bank garansi';
+            }
+
+            // Hitung selisih tanggal jika kedua tanggal tersedia.
+            $selisihHari = null;
+
+            if ($bedaTgl && $tglSap && $tglMitraku) {
+                $selisihHari = abs($tglSap->diffInDays($tglMitraku));
+            }
+
+            return [
+                'invoice' => $inv,
+                'vendor' => $b['vendor'],
+                'hasil' => $b['hasil'],
+                'beda_tgl' => $bedaTgl,
+                'beda_bg' => $bedaBg,
+                'jenis' => $jenis,
+                'selisih_hari' => $selisihHari,
+            ];
+        })
+        ->filter(fn ($b) => count($b['jenis']) > 0)
+        ->values();
+
+    // Ringkasan jumlah transaksi berdasarkan jenis selisih.
+    $ringkasan = [
+        'total' => $baris->count(),
+
+        'jatuh_tempo' => $baris
+            ->where('beda_tgl', true)
+            ->count(),
+
+        'bank_garansi' => $baris
+            ->where('beda_bg', true)
+            ->count(),
+    ];
+
+    // Filter jenis selisih.
+    $jenisFilter = $request->query('jenis', 'semua');
+
+    if (! in_array($jenisFilter, [
+        'semua',
+        'jatuh_tempo',
+        'bank_garansi',
+    ], true)) {
+        $jenisFilter = 'semua';
     }
+
+    if ($jenisFilter === 'jatuh_tempo') {
+        $baris = $baris->where('beda_tgl', true)->values();
+    } elseif ($jenisFilter === 'bank_garansi') {
+        $baris = $baris->where('beda_bg', true)->values();
+    }
+
+    // Pencarian vendor, nomor invoice, dan nomor MVP.
+    $cari = trim((string) $request->query('cari', ''));
+
+    if ($cari !== '') {
+        $kata = mb_strtolower($cari);
+
+        $baris = $baris->filter(function ($b) use ($kata) {
+            $teks = mb_strtolower(implode(' ', [
+                $b['vendor']->nama,
+                $b['invoice']->no_invoice,
+                $b['invoice']->mvp->no_mvp,
+            ]));
+
+            return str_contains($teks, $kata);
+        })->values();
+    }
+
+    // Urutkan berdasarkan tanggal jatuh tempo SAP.
+    $baris = $baris
+        ->sortBy(fn ($b) => $b['invoice']->jatuh_tempo_sap?->timestamp ?? PHP_INT_MAX)
+        ->values();
+
+    return view('jadwal-bayar.peringatan', [
+        'baris' => $baris,
+        'ringkasan' => $ringkasan,
+        'jenisFilter' => $jenisFilter,
+        'cari' => $cari,
+        'dataPer' => Pengaturan::find('data_per')?->nilai,
+    ]);
+}
+
 
     /** BR-13: hanya invoice yang MVP-nya sudah diserahkan ke Keuangan. */
     private function semuaBaris(): Collection
