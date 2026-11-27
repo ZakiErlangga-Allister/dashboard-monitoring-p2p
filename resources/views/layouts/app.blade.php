@@ -60,9 +60,9 @@
                             </svg>
                         </button>
 
-                        <div class="font-semibold text-gray-800">
-                            Monitoring P2P
-                        </div>
+                        <div class="font-bold tracking-wide text-[#102D4A]">
+                        P2P <span class="text-[#C69A3D]">MONITOR</span>
+                    </div>
                     </div>
 
                     <!-- Informasi Pengguna -->

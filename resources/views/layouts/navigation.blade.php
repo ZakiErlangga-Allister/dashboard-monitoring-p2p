@@ -13,7 +13,7 @@
 
 <!-- Sidebar -->
 <aside
-    class="fixed inset-y-0 left-0 z-50 flex flex-col bg-[#003B5C] text-white transition-all duration-300 w-64 -translate-x-full lg:translate-x-0"
+    class="fixed inset-y-0 left-0 z-50 flex flex-col bg-[#102D4A] text-white transition-all duration-300 w-64 -translate-x-full lg:translate-x-0"
     :class="{
         'translate-x-0': mobileSidebarOpen,
         '-translate-x-full': !mobileSidebarOpen,
@@ -22,21 +22,47 @@
     }"
 >
 
-    <!-- Logo dan Nama Aplikasi -->
-    <div class="h-20 flex items-center px-5 border-b border-white/10">
-        <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
-            <x-application-logo class="w-9 h-9 shrink-0 fill-current text-white" />
 
-            <div x-show="sidebarOpen" class="overflow-hidden">
-                <div class="font-bold text-sm whitespace-nowrap">
-                    MONITORING P2P
-                </div>
-                <div class="text-xs text-white/60 whitespace-nowrap">
-                    Procure-to-Pay
-                </div>
+<!-- Logo dan Nama Aplikasi -->
+<div class="h-20 flex items-center px-5 border-b border-white/10">
+    <a href="{{ route('dashboard') }}" class="flex items-center gap-3 min-w-0">
+
+        <!-- Logo P2P Monitor -->
+        <div class="w-10 h-10 shrink-0 rounded-xl bg-white/10 border border-white/10 flex items-center justify-center">
+
+            <svg viewBox="0 0 64 64" class="w-8 h-8" fill="none">
+                <path d="M15 19H42L34 11M42 19L34 27"
+                      stroke="#E5B85C"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"/>
+
+                <path d="M49 45H22L30 37M22 45L30 53"
+                      stroke="#FFFFFF"
+                      stroke-width="4"
+                      stroke-linecap="round"
+                      stroke-linejoin="round"/>
+
+                <circle cx="15" cy="19" r="5" fill="#E5B85C"/>
+                <circle cx="49" cy="45" r="5" fill="#FFFFFF"/>
+            </svg>
+
+        </div>
+
+        <!-- Nama Aplikasi -->
+        <div x-show="sidebarOpen" class="overflow-hidden">
+            <div class="font-extrabold text-sm tracking-wide whitespace-nowrap">
+                P2P <span class="text-[#E5B85C]">MONITOR</span>
             </div>
-        </a>
-    </div>
+
+            <div class="text-[10px] text-white/60 tracking-wider whitespace-nowrap mt-1">
+                PROCUREMENT TO PAYMENT
+            </div>
+        </div>
+
+    </a>
+</div>
+
 
     <!-- Daftar Menu -->
     <nav class="flex-1 px-3 py-5 space-y-2 overflow-y-auto">
