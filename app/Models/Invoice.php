@@ -34,7 +34,7 @@ class Invoice extends Model
 
     public function mvp(): HasOne
     {
-        return $this->hasOne(mvp::class);
+        return $this->hasOne(Mvp::class);
     }
 
     public function pembayaran(): HasOne
