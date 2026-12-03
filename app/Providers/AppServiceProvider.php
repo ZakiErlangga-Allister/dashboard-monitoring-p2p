@@ -7,6 +7,7 @@ use App\Models\LogAktivitas;
 use Illuminate\Auth\Events\Failed;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\URL;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -23,6 +24,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        if (config('app.env') === 'production') {
+            URL::forceScheme('https');
+        }
+
         event::listen(Login::class, function (Login $event) {
             LogAktivitas::create([
                 'user_id' => $event->user->getAuthIdentifier(),
@@ -31,7 +36,7 @@ class AppServiceProvider extends ServiceProvider
             ]);
         });
 
-        Event::listen(Failed::class, function (Failed $event) {
+        event::listen(Failed::class, function (Failed $event) {
             LogAktivitas::create([
                 'user_id' => null,
                 'aksi' => 'login_gagal',
