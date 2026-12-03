@@ -18,7 +18,7 @@ class ImporDataController extends Controller
 {
     public function index()
     {
-        return view('admin.impor.index', $this->dasar());
+        return view('admin.Impor.index', $this->dasar());
     }
 
     public function pratinjau(Request $request)
