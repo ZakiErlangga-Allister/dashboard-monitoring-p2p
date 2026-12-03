@@ -27,7 +27,7 @@ class PurchaseOrder extends Model
 
     public function vendor(): BelongsTo
     {
-        return $this->belongsTo(vendor::class);
+        return $this->belongsTo(Vendor::class);
     }
 
     public function goodsReceipts(): HasMany
